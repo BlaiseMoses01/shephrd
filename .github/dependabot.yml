@@ -6,14 +6,26 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     groups:
-      # One PR for all minor/patch bumps; majors get their own PRs.
+      # One PR for all minor/patch bumps. Majors stay as individual PRs on
+      # purpose: each may need code changes, and grouping them would let one
+      # breaking crate block every other upgrade.
       cargo-minor:
+        patterns: ["*"]
         update-types: [minor, patch]
+      # Security fixes (RustSec advisories, which cargo-deny fails CI on)
+      # arrive together in one PR instead of one per crate.
+      cargo-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  # No npm ecosystem: the only package.json is a golden-test fixture
+  # (tests/golden/cases/...), not a real dependency manifest.
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
     groups:
+      # Actions are SHA-pinned; bumps of every kind are low risk, so one PR.
       actions:
         patterns: ["*"]
